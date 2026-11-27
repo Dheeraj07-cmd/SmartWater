@@ -74,7 +74,7 @@ export default function AdminLeakDetection() {
   );
 
   if (isLoading)
-    return <WaterLoader message="Loading apartment analytics..." />;
+    return <WaterLoader message="Loading leak alerts..." />;
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
@@ -183,7 +183,7 @@ export default function AdminLeakDetection() {
                         {alert.createdAt ? new Date(alert.createdAt).toLocaleDateString() : 'N/A'}
                       </td>
                       <td className="px-6 py-4 text-center">
-                        {alert.isReadByResident ? (
+                        {(alert.isReadByResident ?? alert.readByResident) ? (
                           <span className="text-green-600 dark:text-green-400 font-bold">YES</span>
                         ) : (
                           <span className="text-yellow-600 dark:text-yellow-400 font-bold">NO</span>

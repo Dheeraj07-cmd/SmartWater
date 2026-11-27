@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { Droplets, LogIn, AlertCircle, Eye, EyeOff, ShieldCheck, Activity, BellRing } from 'lucide-react';
+import { Droplets, LogIn, AlertCircle, Eye, EyeOff, ShieldCheck, Activity, BellRing, Loader2 } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
 import api from '../api/axios';
 import WaterLoader from '../components/WaterLoader';
@@ -55,6 +55,7 @@ export default function Login() {
       'User';
 
     localStorage.removeItem('user_photo');
+    localStorage.removeItem('household_id');
     localStorage.setItem('jwt_token', authData.token);
     localStorage.setItem('user_role', authData.role);
     localStorage.setItem('user_name', displayName);
@@ -139,7 +140,7 @@ export default function Login() {
               className="w-full py-3.5 px-4 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 disabled:opacity-70 transition-all"
             >
               {isLoading ? (
-                <WaterLoader message="Signing In..." />
+                <><Loader2 size={20} className="animate-spin" /> Signing In...</>
               ) : (
                 <><LogIn size={20} /> Sign In</>
               )}

@@ -22,11 +22,19 @@ export default function ResidentSupport() {
           api.get('/resident/support')
         ]);
 
+        const failed = [];
         if (noticesRes.status === 'fulfilled') {
           setAnnouncements(noticesRes.value.data?.data || []);
+        } else {
+          failed.push('Community notices');
         }
         if (ticketsRes.status === 'fulfilled') {
           setRecentTickets(ticketsRes.value.data?.data || []);
+        } else {
+          failed.push('Support tickets');
+        }
+        if (failed.length > 0) {
+          setStatus({ type: 'error', message: `${failed.join(' & ')} temporarily unavailable.` });
         }
       } catch (err) {
         console.error("Failed to load support data:", err);

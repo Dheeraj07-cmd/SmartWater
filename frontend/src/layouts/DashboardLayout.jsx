@@ -226,7 +226,7 @@ export default function DashboardLayout({ role }) {
         </main>
       </div>
 
-      {/* Phase 5: Floating Spring AI Support Assistant for Residents */}
+      {/* AI Support Assistant for Residents */}
       <AiAssistantWidget isResident={role === 'ROLE_RESIDENT'} />
     </div>
   );

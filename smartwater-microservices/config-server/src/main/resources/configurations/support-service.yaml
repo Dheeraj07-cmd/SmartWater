@@ -1,0 +1,48 @@
+server:
+  port: 8088
+
+spring:
+  datasource:
+    url: ${DB_URI}
+    username: ${DB_SUPPORT_USER:avnadmin}
+    password: ${DB_SUPPORT_PASS:postgres}
+    hikari:
+      schema: support_schema
+      maximum-pool-size: 2
+      minimum-idle: 1
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: support_schema
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    default-schema: support_schema
+    schemas: support_schema
+    create-schemas: false
+    baseline-on-migrate: true
+    table: flyway_history_support
+    baseline-version: 0
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  ai:
+    openai:
+      api-key: ${GROQ_API_KEY:dummy-key}
+      base-url: ${AI_BASE_URL:https://api.groq.com/openai}
+      chat:
+        options:
+          model: ${AI_MODEL:openai/gpt-oss-20b}
+          temperature: 0.3
+
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET}
+      expiration: ${JWT_EXPIRATION:86400000}

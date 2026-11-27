@@ -1,0 +1,58 @@
+server:
+  port: 8084
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+  datasource:
+    url: ${DB_URI}
+    username: ${DB_METER_USER:avnadmin}
+    password: ${DB_METER_PASS:postgres}
+    hikari:
+      schema: meter_schema
+      maximum-pool-size: 2
+      minimum-idle: 1
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: meter_schema
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    default-schema: meter_schema
+    schemas: meter_schema
+    create-schemas: false
+    table: flyway_history_meter
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+  cache:
+    type: redis
+    redis:
+      key-prefix: "smartwater::"
+      use-key-prefix: true
+      cache-null-values: false
+
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET}
+      expiration: ${JWT_EXPIRATION:86400000}
+  simulator:
+    min-daily-liters: 150.0
+    max-daily-liters: 950.0

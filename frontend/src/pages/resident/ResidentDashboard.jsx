@@ -28,6 +28,11 @@ export default function ResidentDashboard() {
         if (profileData?.profilePhotoUrl) {
           localStorage.setItem('user_photo', profileData.profilePhotoUrl);
         }
+        if (profileData?.householdId) {
+          localStorage.setItem('household_id', String(profileData.householdId));
+        } else {
+          localStorage.removeItem('household_id');
+        }
 
         if (profileData?.flatNumber && profileData?.meterNumber) {
           const endDate = new Date().toISOString().split('T')[0];
@@ -53,7 +58,8 @@ export default function ResidentDashboard() {
             const fullDate = !isNaN(dateObj)
               ? dateObj.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' })
               : String(log.readingDate);
-
+            const simulated = Boolean(log.isSimulated ?? log.simulated);
+            
             return {
               id: log.id,
               date: formattedDate,
@@ -61,8 +67,8 @@ export default function ResidentDashboard() {
               meterNumber: log.meterNumber || profileData.meterNumber,
               currentReading: Number(log.currentReading) || 0,
               consumption: Number(log.consumption) || 0,
-              readingSource: log.readingSource || (log.isSimulated ? 'SIMULATED' : 'MANUAL'),
-              isSimulated: Boolean(log.isSimulated)
+              readingSource: log.readingSource || (simulated ? 'SIMULATED' : 'MANUAL'),
+              isSimulated: simulated
             };
           });
 
@@ -199,8 +205,8 @@ export default function ResidentDashboard() {
                 key={btn.value}
                 onClick={() => setRangeDays(btn.value)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${rangeDays === btn.value
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200'
                   }`}
               >
                 {btn.label}
@@ -299,8 +305,8 @@ export default function ResidentDashboard() {
                     </td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${log.isSimulated
-                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
-                          : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+                        : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
                         }`}>
                         {String(log.readingSource).replace('_', ' ')}
                       </span>

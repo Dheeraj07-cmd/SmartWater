@@ -85,7 +85,7 @@ export default function AdminHouseholds() {
             await api.patch(`/admin/households/${householdId}/assign-resident/${resident.id}`);
             setStatus({ type: 'success', message: `${resident.firstName} ${resident.lastName} assigned to Flat ${flatNumber}!` });
             setSelectedResidents((prev) => ({ ...prev, [householdId]: null }));
-            setSearchQueries((prev) => ({ ...prev, [household.id]: '' }));
+            setSearchQueries((prev) => ({ ...prev, [householdId]: '' }));
             fetchHouseholdData(selectedApartmentId);
         } catch (err) {
             setStatus({ type: 'error', message: err.response?.data?.message || 'Failed to assign resident.' });
@@ -170,8 +170,8 @@ export default function AdminHouseholds() {
                             type="button"
                             onClick={() => { setActiveTab('flats'); setStatus({ type: '', message: '' }); }}
                             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${activeTab === 'flats'
-                                    ? 'bg-blue-600 text-white shadow-md'
-                                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                                ? 'bg-blue-600 text-white shadow-md'
+                                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                                 }`}
                         >
                             <Home size={17} /> Flats ({households.length})
@@ -180,8 +180,8 @@ export default function AdminHouseholds() {
                             type="button"
                             onClick={() => { setActiveTab('residents'); setStatus({ type: '', message: '' }); }}
                             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${activeTab === 'residents'
-                                    ? 'bg-blue-600 text-white shadow-md'
-                                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                                ? 'bg-blue-600 text-white shadow-md'
+                                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                                 }`}
                         >
                             <Users size={17} /> Residents List ({allResidents.length})
@@ -392,8 +392,8 @@ export default function AdminHouseholds() {
                                     key={tab.id}
                                     onClick={() => setResidentFilter(tab.id)}
                                     className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${residentFilter === tab.id
-                                            ? 'bg-blue-600 text-white shadow-md'
-                                            : 'bg-white/70 dark:bg-gray-800/70 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700'
+                                        ? 'bg-blue-600 text-white shadow-md'
+                                        : 'bg-white/70 dark:bg-gray-800/70 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700'
                                         }`}
                                 >
                                     {tab.label}

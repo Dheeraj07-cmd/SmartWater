@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { Camera, Save, Lock, CheckCircle, AlertCircle, Loader2, Trash2, AlertTriangle } from 'lucide-react';
 import WaterLoader from '../../components/WaterLoader';
+import { logoutFromServer } from '../../services/gatewayFeaturesApi';
 import api from '../../api/axios';
 
 export default function ResidentProfile() {
@@ -70,9 +71,7 @@ export default function ResidentProfile() {
         }
 
         try {
-            const res = await api.patch('/resident/profile', formData, {
-                headers: { 'Content-Type': 'multipart/form-data' }
-            });
+            const res = await api.patch('/resident/profile', formData);
 
             const updatedProfile = res.data?.data;
             setStatus({ type: 'success', message: 'Profile updated successfully!' });
@@ -113,12 +112,12 @@ export default function ResidentProfile() {
         setStatus({ type: '', message: '' });
         try {
             await api.delete('/resident/profile');
-            localStorage.clear();
+            await logoutFromServer();
             navigate('/login');
         } catch (err) {
             setStatus({
                 type: 'error',
-                message: err.response?.data?.message || 'Failed to delete account.'
+                message: err.friendlyMessage || err.response?.data?.message || 'Failed to delete account.'
             });
             setIsDeleting(false);
             setShowDeleteConfirm(false);

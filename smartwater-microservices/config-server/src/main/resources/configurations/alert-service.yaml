@@ -1,0 +1,51 @@
+server:
+  port: 8086
+
+spring:
+  datasource:
+    url: ${DB_URI}
+    username: ${DB_ALERTS_USER:avnadmin}
+    password: ${DB_ALERTS_PASS:postgres}
+    hikari:
+      schema: alerts_schema
+      maximum-pool-size: 2
+      minimum-idle: 1
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: alerts_schema
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    default-schema: alerts_schema
+    schemas: alerts_schema
+    create-schemas: false
+    baseline-on-migrate: true
+    table: flyway_history_alerts
+    baseline-version: 0
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: alert-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.trusted.packages: "com.codecrew.smartwater.common.event"
+
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET}
+      expiration: ${JWT_EXPIRATION:86400000}
+  alerts:
+    high-usage-threshold-kl: 1.500

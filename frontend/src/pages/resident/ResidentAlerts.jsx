@@ -38,7 +38,9 @@ export default function ResidentAlerts() {
   const markAsRead = async (id) => {
     try {
       await api.patch(`/resident/alerts/${id}/read`);
-      setAlerts(alerts.map((a) => (a.id === id ? { ...a, isRead: true } : a)));
+      setAlerts((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, isRead: true, read: true } : a))
+      );
     } catch (err) {
       console.error("Failed to mark alert as read:", err);
     }
@@ -50,8 +52,9 @@ export default function ResidentAlerts() {
     localStorage.setItem('resident_alert_prefs', JSON.stringify(updated));
   };
 
+  const isAlertRead = (a) => Boolean(a.isRead ?? a.read);
   const filteredAlerts = alerts.filter((a) => {
-    if (filter === 'UNREAD') return !a.isRead;
+    if (filter === 'UNREAD') return !isAlertRead(a);
     if (filter === 'WARNINGS') return a.alertType === 'HIGH_USAGE' || a.alertType === 'POTENTIAL_LEAK';
     return true;
   });
@@ -99,9 +102,7 @@ export default function ResidentAlerts() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left 2 Columns: Alerts Feed */}
         <div className="lg:col-span-2 space-y-4">
-          {isLoading ? (
-            <div className="flex justify-center p-12"><Loader2 className="animate-spin text-blue-600" size={40} /></div>
-          ) : filteredAlerts.length === 0 ? (
+          {filteredAlerts.length === 0 ? (
             <div className="p-12 text-center text-gray-500 bg-white/60 dark:bg-gray-800/60 rounded-3xl border border-gray-200 dark:border-gray-700">
               <Bell className="mx-auto mb-4 opacity-50" size={48} />
               <p className="text-lg font-medium">You have no alerts in this category.</p>
@@ -110,20 +111,22 @@ export default function ResidentAlerts() {
             <AnimatePresence>
               {filteredAlerts.map((alert) => {
                 const anomaly = isAnomaly(alert.alertType);
+                const read = isAlertRead(alert);
+
                 return (
                   <motion.div
                     key={alert.id}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    className={`p-6 rounded-2xl border backdrop-blur-xl flex gap-4 transition-all shadow-sm ${alert.isRead
+                    className={`p-6 rounded-2xl border backdrop-blur-xl flex gap-4 transition-all shadow-sm ${read
                       ? 'bg-white/40 dark:bg-gray-800/40 border-gray-200 dark:border-gray-700 opacity-75'
                       : anomaly
                         ? 'bg-red-50/80 dark:bg-red-950/30 border-red-200 dark:border-red-800/70 shadow-md'
                         : 'bg-white/90 dark:bg-gray-800/90 border-blue-200 dark:border-blue-900/50 shadow-md'
                       }`}
                   >
-                    <div className={`p-3 rounded-xl h-fit ${alert.isRead
+                    <div className={`p-3 rounded-xl h-fit ${read
                       ? 'bg-gray-100 dark:bg-gray-700'
                       : anomaly
                         ? 'bg-red-100 dark:bg-red-900/40'
@@ -138,7 +141,7 @@ export default function ResidentAlerts() {
                           <h4 className="font-bold text-gray-900 dark:text-white uppercase tracking-wide text-sm">
                             {alert.alertType?.replace('_', ' ')}
                           </h4>
-                          {!alert.isRead && (
+                          {!read && (
                             <span className="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-blue-600 text-white">NEW</span>
                           )}
                         </div>
@@ -168,7 +171,7 @@ export default function ResidentAlerts() {
                         </div>
                       )}
 
-                      {!alert.isRead && (
+                      {!read && (
                         <button
                           onClick={() => markAsRead(alert.id)}
                           className="pt-1 text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1.5"

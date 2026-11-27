@@ -1,0 +1,59 @@
+server:
+  port: 8087
+
+spring:
+  datasource:
+    url: ${DB_URI}
+    username: ${DB_NOTIFY_USER:avnadmin}
+    password: ${DB_NOTIFY_PASS:postgres}
+    hikari:
+      schema: notify_schema
+      maximum-pool-size: 2
+      minimum-idle: 1
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: notify_schema
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    default-schema: notify_schema
+    schemas: notify_schema
+    create-schemas: false
+    table: flyway_history_notify
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: notification-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.trusted.packages: "com.codecrew.smartwater.common.event"
+
+application:
+  frontend:
+    url: ${FRONTEND_URL:http://localhost:5173}
+  admin:
+    notification-email: ${ADMIN_NOTIFICATION_EMAIL:${BREVO_SENDER_EMAIL:noreply@smartwater.local}}
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET}
+      expiration: ${JWT_EXPIRATION:86400000}
+
+brevo:
+  api:
+    key: ${BREVO_API_KEY:}
+  sender:
+    email: ${BREVO_SENDER_EMAIL:noreply@smartwater.local}

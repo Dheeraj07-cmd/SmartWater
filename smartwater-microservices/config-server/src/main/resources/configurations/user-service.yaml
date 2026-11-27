@@ -1,0 +1,44 @@
+server:
+  port: 8082
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+  datasource:
+    url: ${DB_URI}
+    username: ${DB_IDENTITY_USER:avnadmin}
+    password: ${DB_IDENTITY_PASS:postgres}
+    hikari:
+      schema: identity_schema
+      maximum-pool-size: 2
+      minimum-idle: 1
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: identity_schema
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    default-schema: identity_schema
+    schemas: identity_schema
+    create-schemas: false
+    table: flyway_history_users
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET}
+      expiration: ${JWT_EXPIRATION:86400000}
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:dummy}
+  api-key: ${CLOUDINARY_API_KEY:dummy}
+  api-secret: ${CLOUDINARY_API_SECRET:dummy}

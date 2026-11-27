@@ -1,0 +1,202 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  reactor:
+    context-propagation: auto
+  config:
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:../.env[.properties]
+      - optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: false
+          default-filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 5
+                redis-rate-limiter.burstCapacity: 150
+                redis-rate-limiter.requestedTokens: 3
+                key-resolver: "#{@userKeyResolver}"
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/v1/auth/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: authServiceCB
+                    fallbackUri: forward:/fallback/auth-service
+
+            - id: user-service-profile
+              uri: lb://user-service
+              predicates:
+                - Path=/api/v1/resident/profile,/api/v1/resident/profile/**,/api/v1/resident/change-password
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: userServiceCB
+                    fallbackUri: forward:/fallback/user-service
+
+            - id: infrastructure-service
+              uri: lb://infrastructure-service
+              predicates:
+                - Path=/api/v1/admin/apartments/**,/api/v1/admin/households,/api/v1/admin/households/**,/api/v1/admin/meters/**,/api/v1/admin/unassigned-residents,/api/v1/admin/residents
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: infrastructureServiceCB
+                    fallbackUri: forward:/fallback/infrastructure-service
+
+            - id: meter-data-service
+              uri: lb://meter-data-service
+              predicates:
+                - Path=/api/v1/admin/usage/**,/api/v1/resident/usage
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: meterDataServiceCB
+                    fallbackUri: forward:/fallback/meter-data-service
+
+            - id: billing-service
+              uri: lb://billing-service
+              predicates:
+                - Path=/api/v1/admin/billing/**,/api/v1/resident/invoices,/api/v1/resident/invoices/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: billingServiceCB
+                    fallbackUri: forward:/fallback/billing-service
+
+            - id: alert-service
+              uri: lb://alert-service
+              predicates:
+                - Path=/api/v1/resident/alerts,/api/v1/resident/alerts/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: alertServiceCB
+                    fallbackUri: forward:/fallback/alert-service
+
+            - id: notification-service
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/v1/admin/announcements,/api/v1/admin/announcements/**,/api/v1/resident/announcements
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: notificationServiceCB
+                    fallbackUri: forward:/fallback/notification-service
+
+            - id: notification-service-ws-native
+              uri: lb:ws://notification-service
+              predicates:
+                - Path=/ws-native/**
+
+            - id: notification-service-ws-sockjs
+              uri: lb://notification-service
+              predicates:
+                - Path=/ws/**
+              filters:
+                - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin, RETAIN_FIRST
+
+            - id: support-service
+              uri: lb://support-service
+              predicates:
+                - Path=/api/v1/resident/support,/api/v1/resident/support/**,/api/v1/admin/support-tickets,/api/v1/admin/support-tickets/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: supportServiceCB
+                    fallbackUri: forward:/fallback/support-service
+
+            - id: health-check
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/v1/health,/api/v1/health/**
+
+application:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET}
+      expiration: ${JWT_EXPIRATION:86400000}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,metrics,prometheus,circuitbreakers
+  endpoint:
+    gateway:
+      access: unrestricted
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
+
+loki:
+  url: ${LOKI_URL:http://localhost:3100/loki/api/v1/push}
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 15s
+        permittedNumberOfCallsInHalfOpenState: 3
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 5s
+    instances:
+      supportServiceCB:
+        timeoutDuration: 20s
+      billingServiceCB:
+        timeoutDuration: 25s
+      meterDataServiceCB:
+        timeoutDuration: 20s
+      userServiceCB:
+        timeoutDuration: 15s
+      authServiceCB:
+        timeoutDuration: 12s
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO

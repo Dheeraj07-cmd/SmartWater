@@ -1,4 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Bot, Send, Sparkles, Trash2, X, AlertTriangle } from 'lucide-react';
 import { clearAiChatHistory, sendAiChatMessage } from '../services/gatewayFeaturesApi';
 
 const QUICK_PROMPTS = [
@@ -93,247 +95,138 @@ export default function AiAssistantWidget({ isResident = true }) {
   };
 
   return (
-    <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1000, fontFamily: 'system-ui, sans-serif' }}>
-      {open && (
-        <div
-          style={{
-            width: 390,
-            maxWidth: 'calc(100vw - 32px)',
-            height: 540,
-            maxHeight: 'calc(100vh - 110px)',
-            background: '#ffffff',
-            borderRadius: 16,
-            boxShadow: '0 16px 40px rgba(15, 23, 42, 0.22)',
-            border: '1px solid #e2e8f0',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            marginBottom: 12,
-          }}
-        >
-          {/* Header */}
-          <div
-            style={{
-              background: 'linear-gradient(135deg, #0284c7, #1d4ed8)',
-              color: '#ffffff',
-              padding: '14px 16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
+    <div className="fixed bottom-6 right-6 z-50 font-sans">
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            className="w-[390px] max-w-[calc(100vw-2rem)] h-[540px] max-h-[calc(100vh-7rem)] mb-3 rounded-2xl overflow-hidden flex flex-col bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border border-gray-200 dark:border-gray-700 shadow-2xl transition-colors"
           >
-            <div>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>SmartWater AI Assistant</div>
-              <div style={{ fontSize: 11, opacity: 0.9 }}>Live Bills, Usage, Leaks & Auto-Tickets</div>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                type="button"
-                onClick={handleClear}
-                disabled={clearing}
-                title="Clear conversation memory"
-                style={{
-                  background: 'rgba(255,255,255,0.18)',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: 6,
-                  padding: '5px 8px',
-                  fontSize: 12,
-                  cursor: 'pointer',
-                }}
-              >
-                {clearing ? '...' : 'Clear'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close AI Assistant"
-                style={{
-                  background: 'rgba(255,255,255,0.18)',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: 6,
-                  padding: '5px 9px',
-                  fontSize: 13,
-                  cursor: 'pointer',
-                }}
-              >
-                ✕
-              </button>
-            </div>
-          </div>
-
-          {/* Messages */}
-          <div
-            style={{
-              flex: 1,
-              overflowY: 'auto',
-              padding: 14,
-              background: '#f8fafc',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-            }}
-          >
-            {messages.map((m, idx) => {
-              const isUser = m.role === 'user';
-              return (
-                <div
-                  key={idx}
-                  style={{
-                    alignSelf: isUser ? 'flex-end' : 'flex-start',
-                    maxWidth: '86%',
-                    background: isUser ? '#1d4ed8' : m.fallback ? '#fffbeb' : '#ffffff',
-                    color: isUser ? '#ffffff' : '#0f172a',
-                    border: isUser ? 'none' : m.fallback ? '1px solid #f59e0b' : '1px solid #e2e8f0',
-                    borderRadius: isUser ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
-                    padding: '10px 12px',
-                    fontSize: 13.5,
-                    lineHeight: 1.5,
-                    whiteSpace: 'pre-wrap',
-                    wordBreak: 'break-word',
-                  }}
-                >
-                  <div>{m.text}</div>
-                  {!isUser && m.model && (
-                    <div
-                      style={{
-                        marginTop: 6,
-                        fontSize: 10.5,
-                        color: m.fallback ? '#b45309' : '#64748b',
-                      }}
-                    >
-                      {m.fallback ? 'Fallback response' : `Model: ${m.model}`}
-                    </div>
-                  )}
+            {/* Header */}
+            <div className="bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-700 dark:to-cyan-700 text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-white/20 backdrop-blur-sm">
+                  <Bot size={18} />
                 </div>
-              );
-            })}
+                <div>
+                  <div className="font-bold text-sm leading-tight">SmartWater AI Assistant</div>
+                  <div className="text-[11px] text-blue-100">Live Bills, Usage, Leaks & Auto-Tickets</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  disabled={clearing}
+                  title="Clear conversation memory"
+                  className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close AI Assistant"
+                  className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition-colors cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
 
-            {loading && (
-              <div
-                style={{
-                  alignSelf: 'flex-start',
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 12,
-                  padding: '8px 12px',
-                  fontSize: 13,
-                  color: '#475569',
-                }}
-              >
-                Checking your live water data and thinking...
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto p-3.5 bg-slate-50/90 dark:bg-gray-950/70 flex flex-col gap-2.5 transition-colors">
+              {messages.map((m, idx) => {
+                const isUser = m.role === 'user';
+                return (
+                  <div
+                    key={idx}
+                    className={`max-w-[86%] px-3.5 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-wrap break-words shadow-sm ${
+                      isUser
+                        ? 'self-end bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl rounded-br-sm'
+                        : m.fallback
+                          ? 'self-start bg-amber-50 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-700 rounded-2xl rounded-bl-sm'
+                          : 'self-start bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-2xl rounded-bl-sm'
+                    }`}
+                  >
+                    <div>{m.text}</div>
+                    {!isUser && m.model && (
+                      <div
+                        className={`mt-1.5 text-[10.5px] flex items-center gap-1 ${ m.fallback ? 'text-amber-700 dark:text-amber-400' : 'text-gray-400 dark:text-gray-500' }`} > {m.fallback && <AlertTriangle size={11} />} <span>{m.fallback ? 'Fallback response' : `Model: ${m.model}`}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {loading && (
+                <div className="self-start bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs font-medium text-gray-500 dark:text-gray-400 animate-pulse">
+                  Checking your live water data and thinking...
+                </div>
+              )}
+              <div ref={bottomRef} />
+            </div>
+
+            {/* Quick Prompt Chips */}
+            {messages.length <= 2 && !loading && (
+              <div className="px-3 py-2.5 bg-slate-100/90 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 flex flex-wrap gap-1.5 shrink-0">
+                {QUICK_PROMPTS.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => handleSend(q)}
+                    className="text-[11.5px] text-left px-2.5 py-1 rounded-full bg-white dark:bg-gray-800 text-blue-700 dark:text-cyan-300 border border-blue-200 dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                  >
+                    {q}
+                  </button>
+                ))}
               </div>
             )}
-            <div ref={bottomRef} />
-          </div>
 
-          {/* Quick Prompt Chips */}
-          {messages.length <= 2 && !loading && (
-            <div
-              style={{
-                padding: '8px 12px',
-                background: '#f1f5f9',
-                borderTop: '1px solid #e2e8f0',
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: 6,
+            {/* Input Form */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSend();
               }}
+              className="flex items-center gap-2 p-2.5 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shrink-0"
             >
-              {QUICK_PROMPTS.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => handleSend(q)}
-                  style={{
-                    fontSize: 11.5,
-                    background: '#ffffff',
-                    color: '#0369a1',
-                    border: '1px solid #bae6fd',
-                    borderRadius: 999,
-                    padding: '4px 10px',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                  }}
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Input Form */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSend();
-            }}
-            style={{
-              display: 'flex',
-              gap: 8,
-              padding: 10,
-              borderTop: '1px solid #e2e8f0',
-              background: '#ffffff',
-            }}
-          >
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about bills, usage, leaks, or report an issue..."
-              maxLength={1000}
-              disabled={loading}
-              style={{
-                flex: 1,
-                padding: '9px 12px',
-                borderRadius: 8,
-                border: '1px solid #cbd5e1',
-                fontSize: 13.5,
-                outline: 'none',
-              }}
-            />
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              style={{
-                background: loading || !input.trim() ? '#94a3b8' : '#0284c7',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: 8,
-                padding: '0 14px',
-                fontWeight: 600,
-                fontSize: 13.5,
-                cursor: loading || !input.trim() ? 'not-allowed' : 'pointer',
-              }}
-            >
-              Send
-            </button>
-          </form>
-        </div>
-      )}
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask about bills, usage, leaks, or report an issue..."
+                maxLength={1000}
+                disabled={loading}
+                className="flex-1 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 text-sm outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+              />
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-gray-700 text-white transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
+                aria-label="Send message"
+              >
+                <Send size={16} />
+              </button>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Floating Toggle Button */}
-      <button
+      <motion.button
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        style={{
-          background: 'linear-gradient(135deg, #0284c7, #1d4ed8)',
-          color: '#ffffff',
-          border: 'none',
-          borderRadius: 999,
-          padding: '12px 18px',
-          fontWeight: 600,
-          fontSize: 14,
-          boxShadow: '0 8px 24px rgba(2, 132, 199, 0.35)',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          marginLeft: 'auto',
-        }}
+        className="ml-auto flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-600 dark:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-blue-500/30 cursor-pointer"
       >
+        {open ? <X size={18} /> : <Sparkles size={18} />}
         <span>{open ? 'Close AI' : 'Ask SmartWater AI'}</span>
-      </button>
+      </motion.button>
     </div>
   );
 }

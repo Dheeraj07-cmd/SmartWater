@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { UserPlus, Droplets, AlertCircle, Eye, EyeOff, FileText, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
+import { UserPlus, Droplets, AlertCircle, Eye, EyeOff, FileText, CheckCircle2, ShieldCheck, Sparkles, Loader2 } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
 import api from '../api/axios';
 import WaterLoader from '../components/WaterLoader';
@@ -58,6 +58,7 @@ export default function Register() {
       'User';
 
     localStorage.removeItem('user_photo');
+    localStorage.removeItem('household_id');
     localStorage.setItem('jwt_token', authData.token);
     localStorage.setItem('user_role', authData.role);
     localStorage.setItem('user_name', displayName);
@@ -164,7 +165,7 @@ export default function Register() {
               className="w-full py-3.5 px-4 mt-2 bg-gradient-to-r from-teal-500 to-emerald-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-teal-500/25 disabled:opacity-70 transition-all"
             >
               {isLoading ? (
-                <WaterLoader message="Creating Account..." />
+                <><Loader2 size={20} className="animate-spin" /> Creating Account...</>
               ) : (
                 <><UserPlus size={20} /> Register</>
               )}

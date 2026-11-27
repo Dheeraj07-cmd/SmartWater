@@ -26,11 +26,21 @@ export default function AdminSupport() {
           api.get('/admin/announcements')
         ]);
 
+        const failed = [];
         if (ticketsRes.status === 'fulfilled') {
           setTickets(ticketsRes.value.data?.data || []);
+        } else {
+          failed.push('Support tickets');
         }
+
         if (noticesRes.status === 'fulfilled') {
           setAnnouncements(noticesRes.value.data?.data || []);
+        } else {
+          failed.push('Announcements');
+        }
+        
+        if (failed.length > 0) {
+          setStatusMsg({ type: 'error', message: `${failed.join(' & ')} temporarily unavailable.` });
         }
       } catch (err) {
         setStatusMsg({ type: 'error', message: 'Failed to load helpdesk data.' });
@@ -137,8 +147,8 @@ export default function AdminSupport() {
           <button
             onClick={() => { setActiveTab('tickets'); setStatusMsg({ type: '', message: '' }); }}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === 'tickets'
-                ? 'bg-blue-600 text-white shadow-md'
-                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+              ? 'bg-blue-600 text-white shadow-md'
+              : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
           >
             <LifeBuoy size={18} /> Support Tickets ({tickets.length})
@@ -146,8 +156,8 @@ export default function AdminSupport() {
           <button
             onClick={() => { setActiveTab('announcements'); setStatusMsg({ type: '', message: '' }); }}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === 'announcements'
-                ? 'bg-blue-600 text-white shadow-md'
-                : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+              ? 'bg-blue-600 text-white shadow-md'
+              : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
           >
             <Megaphone size={18} /> Announcements ({announcements.length})
@@ -180,8 +190,8 @@ export default function AdminSupport() {
                   key={st}
                   onClick={() => setFilterStatus(st)}
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${filterStatus === st
-                      ? 'bg-blue-600 text-white shadow-md'
-                      : 'bg-white/60 dark:bg-gray-800/60 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100'
+                    ? 'bg-blue-600 text-white shadow-md'
+                    : 'bg-white/60 dark:bg-gray-800/60 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100'
                     }`}
                 >
                   {st.replace('_', ' ')}

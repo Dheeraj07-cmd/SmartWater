@@ -113,12 +113,15 @@ export default function AdminBilling() {
         tier3RatePerKl: data.tier3RatePerKl ? Number(data.tier3RatePerKl) : Number(data.tier2RatePerKl),
         effectiveFrom: new Date().toISOString().split('T')[0]
       };
-      const res = await api.post(`/admin/apartments/${selectedApartmentId}/analytics/forecast`, payload);
 
+      const res = await api.post(`/admin/apartments/${selectedApartmentId}/analytics/forecast`, payload);
+      const sim = res.data?.data || {};
+      
       setForecast([
-        { name: 'Current Tariff', revenue: Number(res.data.data.currentRevenue) || 0 },
-        { name: 'Projected Tariff', revenue: Number(res.data.data.projectedRevenue) || 0 }
+        { name: 'Current Tariff', revenue: Number(sim.currentProjectedRevenue ?? sim.currentRevenue) || 0 },
+        { name: 'Projected Tariff', revenue: Number(sim.simulatedProjectedRevenue ?? sim.projectedRevenue) || 0 }
       ]);
+      setForecastDiff(Number(sim.revenueDifference) || 0);
       setForecastDiff(Number(res.data.data.revenueDifference) || 0);
     } catch (err) {
       setStatus({ type: 'error', message: err.response?.data?.message || 'Simulation failed. Check your inputs.' });
