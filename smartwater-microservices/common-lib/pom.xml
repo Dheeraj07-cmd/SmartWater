@@ -93,7 +93,6 @@
 
     <build>
         <plugins>
-            <!-- IMPORTANT: Disable the Spring Boot Maven plugin for library modules -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

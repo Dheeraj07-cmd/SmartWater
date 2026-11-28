@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+target/
+**/target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+*.log
+invoices/
+ws-test.html
+.idea/
+*.iml
+docker-compose.override.yml

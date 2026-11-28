@@ -25,12 +25,12 @@
         <module>api-gateway</module>
         <module>auth-service</module>
         <module>user-service</module>
-<!--        <module>infrastructure-service</module>-->
-<!--        <module>meter-data-service</module>-->
-<!--        <module>billing-service</module>-->
-<!--        <module>alert-service</module>-->
-<!--        <module>notification-service</module>-->
-<!--        <module>support-service</module>-->
+        <module>infrastructure-service</module>
+        <module>meter-data-service</module>
+        <module>billing-service</module>
+        <module>alert-service</module>
+        <module>notification-service</module>
+        <module>support-service</module>
     </modules>
 
     <properties>

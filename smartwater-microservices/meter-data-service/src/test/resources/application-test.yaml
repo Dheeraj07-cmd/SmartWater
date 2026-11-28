@@ -1,0 +1,35 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:smartwater_meter_test;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  flyway:
+    enabled: false
+  kafka:
+    bootstrap-servers: localhost:9092
+    listener:
+      auto-startup: false
+  cache:
+    type: simple
+
+eureka:
+  client:
+    enabled: false
+
+application:
+  security:
+    jwt:
+      secret-key: dGVzdF9zdXBlcl9zZWNyZXRfa2V5X2Zvcl9qd3RfbW9ja2luZ19wdXJwb3Nlc19vbmx5XzEyMzQ1Njc4OTA=
+      expiration: 3600000
+  simulator:
+    min-daily-liters: 150.0
+    max-daily-liters: 950.0
