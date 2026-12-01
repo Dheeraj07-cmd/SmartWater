@@ -1,0 +1,71 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: "api-gateway"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["api-gateway:8080"]
+        labels:
+          application: "api-gateway"
+
+  - job_name: "auth-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["auth-service:8081"]
+        labels:
+          application: "auth-service"
+
+  - job_name: "user-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["user-service:8082"]
+        labels:
+          application: "user-service"
+
+  - job_name: "infrastructure-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["infrastructure-service:8083"]
+        labels:
+          application: "infrastructure-service"
+
+  - job_name: "meter-data-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["meter-data-service:8084"]
+        labels:
+          application: "meter-data-service"
+
+  - job_name: "billing-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["billing-service:8085"]
+        labels:
+          application: "billing-service"
+
+  - job_name: "alert-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["alert-service:8086"]
+        labels:
+          application: "alert-service"
+
+  - job_name: "notification-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["notification-service:8087"]
+        labels:
+          application: "notification-service"
+
+  - job_name: "support-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["support-service:8088"]
+        labels:
+          application: "support-service"

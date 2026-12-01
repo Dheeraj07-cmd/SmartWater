@@ -1,0 +1,17 @@
+**/target
+.git
+.github
+.idea
+.vscode
+*.iml
+.env
+.env.*
+*.pem
+*.key
+*.log
+invoices/
+observability/
+docker-compose*.yml
+Caddyfile
+ws-test.html
+README.md

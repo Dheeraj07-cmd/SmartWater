@@ -1,6 +1,5 @@
 package com.codecrew.smartwater.alert.service;
 
-//import com.codecrew.smartwater.alert.dto.internal.AlertEmailRequest;
 import com.codecrew.smartwater.alert.dto.internal.HouseholdSummaryDto;
 import com.codecrew.smartwater.alert.dto.internal.WaterUsageLogDto;
 import com.codecrew.smartwater.alert.dto.response.AdminAlertOverviewResponse;
@@ -438,21 +437,4 @@ public class AlertEngineService {
             return null;
         }
     }
-
-//    private void sendAlertEmailViaNotificationService(String toEmail, String residentName, String subject, String message) {
-//        try {
-//            restClient.post()
-//                    .uri("http://notification-service/api/v1/internal/notifications/alert-email")
-//                    .body(AlertEmailRequest.builder()
-//                            .toEmail(toEmail)
-//                            .residentName(residentName)
-//                            .subject(subject)
-//                            .messageContent(message)
-//                            .build())
-//                    .retrieve()
-//                    .toBodilessEntity();
-//        } catch (Exception ex) {
-//            logger.debug("notification-service not available yet; skipped email for {}: {}", toEmail, ex.getMessage());
-//        }
-//    }
 }

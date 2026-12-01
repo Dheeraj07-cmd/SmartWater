@@ -1,0 +1,258 @@
+include:
+  - docker-compose.infra.yml
+
+x-common-env: &common-env
+  EUREKA_URL: http://discovery-server:8761/eureka/
+  CONFIG_SERVER_URL: http://config-server:8888
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  ZIPKIN_URL: http://zipkin:9411/api/v2/spans
+  LOKI_URL: http://loki:3100/loki/api/v1/push
+  DB_HOST: ${DOCKER_DB_HOST:-host.docker.internal}
+  DB_PORT: ${DB_PORT:-5432}
+  JAVA_OPTS: "-Xms128m -Xmx256m -XX:+UseG1GC"
+
+x-business-service: &business-service
+  env_file:
+    - .env
+  environment:
+    <<: *common-env
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  depends_on:
+    discovery-server:
+      condition: service_healthy
+    config-server:
+      condition: service_healthy
+    kafka:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  mem_limit: 384m
+  restart: unless-stopped
+  networks:
+    - smartwater-ms-net
+
+services:
+  # ==================== 1. Platform Core ====================
+  discovery-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: discovery-server
+    image: smartwater/discovery-server:latest
+    container_name: smartwater-discovery-server
+    ports:
+      - "8761:8761"
+    environment:
+      JAVA_OPTS: "-Xms128m -Xmx256m -XX:+UseG1GC"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8761/actuator/health || curl -sf http://localhost:8761/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    mem_limit: 384m
+    restart: unless-stopped
+    networks:
+      - smartwater-ms-net
+
+  config-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: config-server
+    image: smartwater/config-server:latest
+    container_name: smartwater-config-server
+    ports:
+      - "8888:8888"
+    env_file:
+      - .env
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      JAVA_OPTS: "-Xms128m -Xmx256m -XX:+UseG1GC"
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8888/actuator/health || curl -sf http://localhost:8888/application/default || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    mem_limit: 384m
+    restart: unless-stopped
+    networks:
+      - smartwater-ms-net
+
+  # ==================== 2. Business Microservices ====================
+  auth-service:
+    <<: *business-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: auth-service
+    image: smartwater/auth-service:latest
+    container_name: smartwater-auth-service
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8081/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+
+  user-service:
+    <<: *business-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: user-service
+    image: smartwater/user-service:latest
+    container_name: smartwater-user-service
+    ports:
+      - "8082:8082"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8082/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+
+  infrastructure-service:
+    <<: *business-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: infrastructure-service
+    image: smartwater/infrastructure-service:latest
+    container_name: smartwater-infrastructure-service
+    ports:
+      - "8083:8083"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8083/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+
+  meter-data-service:
+    <<: *business-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: meter-data-service
+    image: smartwater/meter-data-service:latest
+    container_name: smartwater-meter-data-service
+    ports:
+      - "8084:8084"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8084/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+
+  billing-service:
+    <<: *business-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: billing-service
+    image: smartwater/billing-service:latest
+    container_name: smartwater-billing-service
+    ports:
+      - "8085:8085"
+    volumes:
+      - billing_invoices:/app/invoices
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8085/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+
+  alert-service:
+    <<: *business-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: alert-service
+    image: smartwater/alert-service:latest
+    container_name: smartwater-alert-service
+    ports:
+      - "8086:8086"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8086/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+
+  notification-service:
+    <<: *business-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: notification-service
+    image: smartwater/notification-service:latest
+    container_name: smartwater-notification-service
+    ports:
+      - "8087:8087"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8087/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+
+  support-service:
+    <<: *business-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: support-service
+    image: smartwater/support-service:latest
+    container_name: smartwater-support-service
+    ports:
+      - "8088:8088"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8088/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+      start_period: 45s
+
+  # ==================== 3. API Gateway ====================
+  api-gateway:
+    <<: *business-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: api-gateway
+    image: smartwater/api-gateway:latest
+    container_name: smartwater-api-gateway
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+
+volumes:
+  billing_invoices: {}
